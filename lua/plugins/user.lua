@@ -39,6 +39,22 @@ return {
           }, "\n"),
         },
       },
+      picker = {
+        sources = {
+          -- The default confirm closes the picker while still in insert mode, so the deferred stopinsert lands in
+          -- the code window and moves its cursor one left (lsp_references then runs on the wrong symbol).
+          -- FIXME: upstream bug in snacks.nvim's `pickers` source (should use picker:norm like the jump action);
+          -- file an issue and drop this override once it's fixed.
+          pickers = {
+            confirm = function(picker, item)
+              picker:norm(function()
+                picker:close()
+                if item then vim.schedule(function() Snacks.picker(item.text) end) end
+              end)
+            end,
+          },
+        },
+      },
     },
   },
 
