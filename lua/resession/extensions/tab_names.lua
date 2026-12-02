@@ -7,9 +7,10 @@
 local M = {}
 
 local GITGRAPH_TAB = "GitGraph" -- gitgraph.nvim's default `tab_name`
+local LIMA_TAB = "Lima" -- set by lua/plugins/lima.lua
 
 -- Names of the tabs plugins open (`vim.t.name`); every other tab is an editor tab.
-M.plugin_tabs = { [GITGRAPH_TAB] = true, DB = true, kubectl = true, HTTP = true, Claude = true }
+M.plugin_tabs = { [GITGRAPH_TAB] = true, DB = true, kubectl = true, HTTP = true, Claude = true, [LIMA_TAB] = true }
 
 ---Whether a tab is a plugin's: named after one (`plugin_tabs`), or flagged `vim.t.plugin_tab` by a plugin whose tabs take
 ---names of their own (Diffview: `Diff HEAD~2`, `History auth.js`).
@@ -68,12 +69,13 @@ function M.on_post_load(data)
   local tabpages = vim.api.nvim_list_tabpages()
   if data.tab_scoped then tabpages = { vim.api.nvim_get_current_tabpage() } end
   -- The Claude tab holds only Claude's terminal and the GitGraph tab's panels are scratch buffers, so a session brings
-  -- both back empty: drop them, then restart Claude and reopen the workspace.
+  -- both back empty: drop them, then restart Claude and reopen the workspace. Lima tabs (dashboard, VM shells) come
+  -- back empty too and are just dropped.
   local claude_tab = require "utils.claude_tab"
   local current = vim.api.nvim_get_current_tabpage()
   local empty, gitgraph = {}, false
   for i, name in ipairs(data.names) do
-    if tabpages[i] and name == claude_tab.tab_name then
+    if tabpages[i] and (name == claude_tab.tab_name or name == LIMA_TAB) then
       table.insert(empty, tabpages[i])
     elseif tabpages[i] and name == GITGRAPH_TAB then
       table.insert(empty, tabpages[i])
