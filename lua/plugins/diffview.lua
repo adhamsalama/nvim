@@ -56,6 +56,17 @@ return {
       end,
       desc = "Diff branch",
     },
+    {
+      "<leader>gO",
+      function()
+        vim.ui.input({ prompt = "Commit hash: " }, function(hash)
+          hash = hash and vim.trim(hash)
+          if not hash or hash == "" then return end
+          require("diffview").open { hash .. "^!" }
+        end)
+      end,
+      desc = "Diff commit",
+    },
     -- branch: feat/diffview-branch-commits
     {
       "<leader>gB",
